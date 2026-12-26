@@ -1,0 +1,221 @@
+/* ============================================================
+   多巴胺配色增强层（在 style.css / mascot.css 之后加载）
+   原则：语义色不丢（对=绿、错=红），用多彩色块与渐变激发动力
+   ============================================================ */
+
+:root {
+  --violet: #b197fc; --violet-soft: rgba(177, 151, 252, .15);
+  --pink: #f783ac;   --pink-soft: rgba(247, 131, 172, .15);
+  --sky: #4dabf7;    --sky-soft: rgba(77, 171, 247, .15);
+  --orange: #ffa94d; --orange-soft: rgba(255, 169, 77, .16);
+  --btn-grad: linear-gradient(135deg, #ffd15c, #ff922b);
+  --btn-ink: #2b1600;
+  --rainbow: linear-gradient(90deg, #f59f00, #f06595, #9775fa, #4dabf7, #12b886);
+}
+[data-theme="light"] {
+  --violet: #7950f2; --violet-soft: rgba(121, 80, 242, .11);
+  --pink: #d6336c;   --pink-soft: rgba(214, 51, 108, .10);
+  --sky: #1971c2;    --sky-soft: rgba(25, 113, 194, .11);
+  --orange: #e8590c; --orange-soft: rgba(232, 89, 12, .11);
+  --btn-grad: linear-gradient(135deg, #f08c00, #e8590c);
+  --btn-ink: #fffaf0;
+}
+
+/* ---------- 顶部彩虹线 & 导航 ---------- */
+.topbar { position: relative; }
+.topbar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
+  background: var(--rainbow); opacity: .9;
+}
+.nav a.on {
+  color: var(--btn-ink);
+  background: linear-gradient(135deg, var(--amber, #e8a13c), var(--accent));
+}
+[data-theme="dark"] .nav a.on { background: linear-gradient(135deg, #ffd15c, #ffa94d); color: #2b1600; font-weight: 700; }
+[data-theme="light"] .nav a.on { background: linear-gradient(135deg, #f59f00, #e8590c); color: #fffaf0; }
+
+/* ---------- 主按钮 & 标签 ---------- */
+.btn {
+  background: var(--btn-grad); color: var(--btn-ink);
+  border-color: transparent; font-weight: 700;
+  box-shadow: 0 10px 26px -12px rgba(255, 146, 43, .65);
+}
+.btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 28px -12px rgba(255, 146, 43, .8); }
+.btn.ghost, .btn.ghost:hover:not(:disabled) { box-shadow: none; }
+.btn.ghost:hover:not(:disabled) { background: var(--violet-soft); border-color: var(--violet); color: var(--ink); }
+
+.chip.violet { color: var(--violet); background: var(--violet-soft); border-color: transparent; }
+.chip.pink { color: var(--pink); background: var(--pink-soft); border-color: transparent; }
+.chip.sky { color: var(--sky); background: var(--sky-soft); border-color: transparent; }
+.chip.orange { color: var(--orange); background: var(--orange-soft); border-color: transparent; }
+
+/* ---------- 单元专属主题色（6 色） ---------- */
+[data-uid="1"] { --uc: #f59f00; --uc-soft: rgba(245, 159, 0, .16); --uc-ink: #ffd43b; }
+[data-uid="2"] { --uc: #20c997; --uc-soft: rgba(32, 201, 151, .16); --uc-ink: #4ce0b3; }
+[data-uid="3"] { --uc: #f06595; --uc-soft: rgba(240, 101, 149, .16); --uc-ink: #ff8fb1; }
+[data-uid="5"] { --uc: #9775fa; --uc-soft: rgba(151, 117, 250, .18); --uc-ink: #b197fc; }
+[data-uid="6"] { --uc: #fd7e14; --uc-soft: rgba(253, 126, 20, .16); --uc-ink: #ffa94d; }
+[data-uid="9"] { --uc: #4dabf7; --uc-soft: rgba(77, 171, 247, .16); --uc-ink: #74c0fc; }
+[data-theme="light"] [data-uid="1"] { --uc-ink: #b26200; }
+[data-theme="light"] [data-uid="2"] { --uc-ink: #0b8457; }
+[data-theme="light"] [data-uid="3"] { --uc-ink: #c2255c; }
+[data-theme="light"] [data-uid="5"] { --uc-ink: #6741d9; }
+[data-theme="light"] [data-uid="6"] { --uc-ink: #d9480f; }
+[data-theme="light"] [data-uid="9"] { --uc-ink: #1971c2; }
+
+/* 首页单元卡片 */
+.unit-card[data-uid] {
+  background: linear-gradient(155deg, var(--uc-soft), var(--panel) 68%);
+  border-color: color-mix(in srgb, var(--uc) 30%, var(--line-soft));
+}
+.unit-card[data-uid]::before { opacity: 1; background: linear-gradient(180deg, var(--uc), color-mix(in srgb, var(--uc) 45%, transparent)); width: 4px; }
+.unit-card[data-uid]:hover { border-color: var(--uc); box-shadow: 0 18px 42px -18px color-mix(in srgb, var(--uc) 60%, transparent); }
+.unit-card[data-uid] .num { color: var(--uc-ink); font-weight: 700; }
+.unit-card[data-uid] h3 { color: var(--ink); }
+.unit-card[data-uid]:hover h3 { color: var(--uc-ink); }
+.unit-card[data-uid] .uc-chip { background: var(--uc-soft); color: var(--uc-ink); border-color: color-mix(in srgb, var(--uc) 35%, transparent); font-weight: 600; }
+.unit-card[data-uid] .progress i { background: linear-gradient(90deg, var(--uc), color-mix(in srgb, var(--uc) 60%, var(--sky))); }
+.unit-card[data-uid] .actions .link { color: var(--uc-ink); }
+
+/* 单元页顶部横幅 */
+.unit-banner[data-uid] {
+  background: linear-gradient(130deg, color-mix(in srgb, var(--uc) 24%, var(--panel)), var(--panel) 72%);
+  border-color: color-mix(in srgb, var(--uc) 42%, var(--line-soft));
+}
+.unit-banner[data-uid]::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--uc), color-mix(in srgb, var(--uc) 35%, transparent));
+}
+.unit-banner[data-uid]::after { color: var(--uc); opacity: .13; }
+.unit-banner[data-uid] .tag { color: var(--uc-ink); font-weight: 700; }
+.unit-banner[data-uid] .tag::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--uc); margin-right: 8px; vertical-align: 1px; }
+
+/* 页签 */
+.tabs a { border-color: color-mix(in srgb, var(--line) 80%, transparent); }
+.tabs a:hover { border-color: var(--violet); background: var(--violet-soft); color: var(--ink); }
+.tabs a.on { background: linear-gradient(135deg, var(--uc, #f59f00), color-mix(in srgb, var(--uc, #f59f00) 65%, #f06595)); border-color: transparent; color: #14100a; font-weight: 700; }
+[data-theme="light"] .tabs a.on { color: #fffaf0; }
+
+/* ---------- 首页 Hero & 数据条 & 三步卡 ---------- */
+.hero::before {
+  background:
+    radial-gradient(620px 340px at 78% 26%, rgba(245, 159, 0, .22), transparent 70%),
+    radial-gradient(520px 320px at 14% 6%, rgba(20, 184, 166, .20), transparent 72%),
+    radial-gradient(420px 280px at 52% 0%, rgba(151, 117, 250, .18), transparent 70%),
+    radial-gradient(380px 240px at 90% 70%, rgba(240, 101, 149, .14), transparent 72%);
+}
+.hero h1 em {
+  background: linear-gradient(92deg, #ffd43b, #ff922b 52%, #f783ac);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+[data-theme="light"] .hero h1 em {
+  background: linear-gradient(92deg, #d9480f, #e8590c 40%, #c2255c);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero h1 em::after { background: linear-gradient(90deg, rgba(255, 201, 77, .28), rgba(247, 131, 172, .2)); bottom: 4px; }
+
+.stats-strip { border-color: color-mix(in srgb, var(--line) 90%, transparent); }
+.stats-strip .stat-cell { position: relative; background: linear-gradient(180deg, transparent, transparent); }
+.stats-strip .stat-cell::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.stats-strip .stat-cell:nth-child(1) { background: linear-gradient(180deg, var(--violet-soft), transparent 90%); }
+.stats-strip .stat-cell:nth-child(1)::before { background: var(--violet); }
+.stats-strip .stat-cell:nth-child(1) .v { color: var(--violet); }
+.stats-strip .stat-cell:nth-child(2) { background: linear-gradient(180deg, var(--teal-soft), transparent 90%); }
+.stats-strip .stat-cell:nth-child(2)::before { background: var(--teal); }
+.stats-strip .stat-cell:nth-child(2) .v, .stats-strip .stat-cell:nth-child(2) .v.green { color: var(--teal); }
+.stats-strip .stat-cell:nth-child(3) { background: linear-gradient(180deg, var(--pink-soft), transparent 90%); }
+.stats-strip .stat-cell:nth-child(3)::before { background: var(--pink); }
+.stats-strip .stat-cell:nth-child(3) .v, .stats-strip .stat-cell:nth-child(3) .v.red { color: var(--pink); }
+.stats-strip .stat-cell:nth-child(4) { background: linear-gradient(180deg, var(--orange-soft), transparent 90%); }
+.stats-strip .stat-cell:nth-child(4)::before { background: var(--orange); }
+.stats-strip .stat-cell:nth-child(4) .v, .stats-strip .stat-cell:nth-child(4) .v.amber { color: var(--orange); }
+
+.section-head h2::after {
+  content: ""; display: block; width: 46px; height: 4px; border-radius: 99px; margin-top: 7px;
+  background: linear-gradient(90deg, var(--orange, #ffa94d), var(--pink), var(--violet));
+}
+.steps .step { border-style: solid; position: relative; overflow: hidden; }
+.steps .step::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.steps .step:nth-child(1) { background: linear-gradient(160deg, var(--orange-soft), var(--panel) 70%); border-color: color-mix(in srgb, var(--orange) 28%, transparent); }
+.steps .step:nth-child(1)::before { background: var(--orange); }
+.steps .step:nth-child(1) .n { color: var(--orange); }
+.steps .step:nth-child(2) { background: linear-gradient(160deg, var(--teal-soft), var(--panel) 70%); border-color: color-mix(in srgb, var(--teal) 28%, transparent); }
+.steps .step:nth-child(2)::before { background: var(--teal); }
+.steps .step:nth-child(2) .n { color: var(--teal); }
+.steps .step:nth-child(3) { background: linear-gradient(160deg, var(--violet-soft), var(--panel) 70%); border-color: color-mix(in srgb, var(--violet) 28%, transparent); }
+.steps .step:nth-child(3)::before { background: var(--violet); }
+.steps .step:nth-child(3) .n { color: var(--violet); }
+
+/* ---------- 正文卡片与 Tool 1/2/3 固定配色 ---------- */
+.tool-card:nth-of-type(3n+1) { border-left: 4px solid var(--orange); background: linear-gradient(135deg, var(--orange-soft), var(--panel) 38%); }
+.tool-card:nth-of-type(3n+1) .tool-num { background: var(--orange); color: #221100; }
+.tool-card:nth-of-type(3n+2) { border-left: 4px solid var(--teal); background: linear-gradient(135deg, var(--teal-soft), var(--panel) 38%); }
+.tool-card:nth-of-type(3n+2) .tool-num { background: var(--teal); color: #08201b; }
+.tool-card:nth-of-type(3n) { border-left: 4px solid var(--violet); background: linear-gradient(135deg, var(--violet-soft), var(--panel) 38%); }
+.tool-card:nth-of-type(3n) .tool-num { background: var(--violet); color: #180d38; }
+
+.note-card { border-top: 3px solid color-mix(in srgb, var(--violet) 55%, transparent); background: linear-gradient(180deg, var(--violet-soft), var(--panel) 22%); }
+.note-card h3 .no { color: var(--violet); }
+.profile-grid > *:nth-child(4n+1) { border-left: 3px solid var(--sky); }
+.profile-grid > *:nth-child(4n+2) { border-left: 3px solid var(--teal); }
+.profile-grid > *:nth-child(4n+3) { border-left: 3px solid var(--orange); }
+.profile-grid > *:nth-child(4n+4) { border-left: 3px solid var(--pink); }
+.lens-box { background: linear-gradient(135deg, var(--teal-soft), var(--panel) 55%, var(--violet-soft)); border-color: color-mix(in srgb, var(--teal) 36%, transparent); }
+
+/* ---------- 选项字母牌多彩配色（选择/判断/词汇通用，练习+考试两套） ---------- */
+.opts .opt:nth-child(5n+1), .eq-opts .eq-opt:nth-child(5n+1) { --oc: var(--sky); --oc-soft: var(--sky-soft); }
+.opts .opt:nth-child(5n+2), .eq-opts .eq-opt:nth-child(5n+2) { --oc: var(--violet); --oc-soft: var(--violet-soft); }
+.opts .opt:nth-child(5n+3), .eq-opts .eq-opt:nth-child(5n+3) { --oc: var(--orange); --oc-soft: var(--orange-soft); }
+.opts .opt:nth-child(5n+4), .eq-opts .eq-opt:nth-child(5n+4) { --oc: var(--pink); --oc-soft: var(--pink-soft); }
+.opts .opt:nth-child(5n+5), .eq-opts .eq-opt:nth-child(5n+5) { --oc: var(--teal); --oc-soft: var(--teal-soft); }
+
+.opts .opt .k { background: var(--oc-soft); color: var(--oc); font-weight: 700; }
+.opts .opt:hover:not(:disabled) { border-color: var(--oc); background: color-mix(in srgb, var(--oc-soft) 65%, var(--bg-soft)); transform: translateX(3px); }
+.opts .opt.sel { border-color: var(--oc); background: var(--oc-soft); }
+.opts .opt.sel .k { background: var(--oc); color: var(--bg); }
+.eq-opts .eq-opt b { display: inline-grid; place-items: center; width: 25px; height: 23px; border-radius: 6px; background: var(--oc-soft); color: var(--oc); font-weight: 700; }
+.eq-opts .eq-opt:hover:not(:disabled) { border-color: var(--oc); }
+.eq-opts .eq-opt.sel { border-color: var(--oc); background: var(--oc-soft); }
+.eq-opts .eq-opt.sel b { background: var(--oc); color: var(--bg); }
+
+/* 判分颜色优先级最高，保持对=绿、错=红 */
+.opts .opt.correct, .opts .opt.correct:hover { border-color: var(--green); background: var(--green-soft); }
+.opts .opt.correct .k { background: var(--green); color: #07170d; }
+.opts .opt.wrong, .opts .opt.wrong:hover { border-color: var(--red); background: var(--red-soft); }
+.opts .opt.wrong .k { background: var(--red); color: #1c0806; }
+.eq-opts .eq-opt.correct, .eq-opts .eq-opt.correct:hover { border-color: var(--green); background: var(--green-soft); }
+.eq-opts .eq-opt.correct b { background: var(--green); color: #07170d; }
+.eq-opts .eq-opt.wrong, .eq-opts .eq-opt.wrong:hover { border-color: var(--red); background: var(--red-soft); }
+.eq-opts .eq-opt.wrong b { background: var(--red); color: #1c0806; }
+
+/* ---------- 试卷分节与成绩块：五色对应五大题型 ---------- */
+.exam-sec .exam-sec-head { padding: 10px 16px; border-radius: 12px; border-bottom: 0; }
+.exam-sec:nth-of-type(5n+1) .exam-sec-head { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+.exam-sec:nth-of-type(5n+1) .exam-sec-head h2 { color: var(--accent); }
+.exam-sec:nth-of-type(5n+2) .exam-sec-head { background: var(--blue-soft); border-left: 4px solid var(--blue); }
+.exam-sec:nth-of-type(5n+2) .exam-sec-head h2 { color: var(--blue); }
+.exam-sec:nth-of-type(5n+3) .exam-sec-head { background: var(--teal-soft); border-left: 4px solid var(--teal); }
+.exam-sec:nth-of-type(5n+3) .exam-sec-head h2 { color: var(--teal); }
+.exam-sec:nth-of-type(5n+4) .exam-sec-head { background: var(--violet-soft); border-left: 4px solid var(--violet); }
+.exam-sec:nth-of-type(5n+4) .exam-sec-head h2 { color: var(--violet); }
+.exam-sec:nth-of-type(5n+5) .exam-sec-head { background: var(--pink-soft); border-left: 4px solid var(--pink); }
+.exam-sec:nth-of-type(5n+5) .exam-sec-head h2 { color: var(--pink); }
+
+.score-break div:nth-child(1) { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); } .score-break div:nth-child(1) b { color: var(--accent); }
+.score-break div:nth-child(2) { background: var(--blue-soft); border-color: color-mix(in srgb, var(--blue) 35%, transparent); } .score-break div:nth-child(2) b { color: var(--blue); }
+.score-break div:nth-child(3) { background: var(--teal-soft); border-color: color-mix(in srgb, var(--teal) 35%, transparent); } .score-break div:nth-child(3) b { color: var(--teal); }
+.score-break div:nth-child(4) { background: var(--violet-soft); border-color: color-mix(in srgb, var(--violet) 35%, transparent); } .score-break div:nth-child(4) b { color: var(--violet); }
+.score-break div:nth-child(5) { background: var(--pink-soft); border-color: color-mix(in srgb, var(--pink) 35%, transparent); } .score-break div:nth-child(5) b { color: var(--pink); }
+
+/* ---------- 学习统计四色卡 & 自评按钮 ---------- */
+.stat-grid .stat-card { position: relative; overflow: hidden; }
+.stat-grid .stat-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+.stat-grid .stat-card:nth-child(1) { background: linear-gradient(160deg, var(--violet-soft), var(--panel) 75%); }
+.stat-grid .stat-card:nth-child(1)::before { background: var(--violet); }
+.stat-grid .stat-card:nth-child(2) { background: linear-gradient(160deg, var(--teal-soft), var(--panel) 75%); }
+.stat-grid .stat-card:nth-child(2)::before { background: var(--teal); }
+.stat-grid .stat-card:nth-child(3) { background: linear-gradient(160deg, var(--pink-soft), var(--panel) 75%); }
+.stat-grid .stat-card:nth-child(3)::before { background: var(--pink); }
+.stat-grid .stat-card:nth-child(4) { background: linear-gradient(160deg, var(--orange-soft), var(--panel) 75%); }
+.stat-grid .stat-card:nth-child(4)::before { background: var(--orange); }
+
