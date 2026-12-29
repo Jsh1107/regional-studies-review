@@ -336,7 +336,7 @@
     if (!route.length) return '我是小企船长，陪你把这 ' + BANK.length + ' 题刷上岸！点我可换一句话～';
     if (route[0] === 'bank' || route[0] === 'review') return '先易后难慢慢来。' + (w ? '错题本里还有 ' + w + ' 条小鱼干等你收～' : '错题本是空的，继续保持！');
     if (route[0] === 'exam') return ui.exam && ui.exam.phase === 'done' ? '对照解析复盘一下，下次冲 90+' : '模拟卷 90 分钟，单选圈好关键词，先易后难！';
-    if (route[0] === 'practice') return '看清题干再选～案例题记得用四段式英文思路。';
+    if (route[0] === 'practice') return '看清题干再选～案例题用 Problem → Cause → Solution，约 120 词。';
     if (route[0] === 'unit') return '每单元的三条 Tool 记住名字，案例直接套！';
     if (route[0] === 'words') return '长按题目或原文里的生词 0.6 秒，就能把它收进这里！';
     if (route[0] === 'stats') return w ? '错题本还剩 ' + w + ' 题，清完就是胜利！' : '错题本空空如也，太棒啦！';
@@ -413,7 +413,7 @@
 
       '<section class="container"><div class="section-head"><div><h2>怎么用</h2><p>三步把“看过”变成“会做”。</p></div></div><div class="steps">' +
         '<div class="step"><div class="n">STEP 01</div><h4>过单元</h4><p>先看每单元的概览、跨文化视角和三条 Tool，再看阅读与案例，把套路捋顺。</p><a class="link" href="#/review">单元复习 →</a></div>' +
-        '<div class="step"><div class="n">STEP 02</div><h4>刷题自评</h4><p>选择/判断/词汇/阅读自动判分；案例先自己写四段英文分析（冲突 / 双方观点 / 适用 Tool / 解决方法），再对照英文范文自评。</p><a class="link" href="#/bank">浏览题库 →</a></div>' +
+        '<div class="step"><div class="n">STEP 02</div><h4>刷题自评</h4><p>选择/判断/词汇/阅读自动判分；案例按 Problem（冲突）→ Cause（文化根源）→ Solution（具体沟通方案）写约 120 词，再对照范文自评。</p><a class="link" href="#/bank">浏览题库 →</a></div>' +
         '<div class="step"><div class="n">STEP 03</div><h4>期末卷收口</h4><p>按真实题型组一份 100 分卷：选择、判断、词汇、阅读、案例，限时 90 分钟，交卷即出分。</p><a class="link" href="#/exam">期末模拟卷 →</a></div>' +
       '</div></section>';
   }
@@ -549,18 +549,29 @@
         return '<div class="ctr-card"><div class="ctr-head"><b>Tool ' + t.n + ': ' + esc(t.name) + '</b><span class="zh">' + esc(t.zh) + '</span></div>' + toolOrigBlockHTML(t) + '</div>';
       }).join('') + '</div></details>';
   }
+  function essayWordCount(c) {
+    return (c.essay || []).join(' ').replace(/[“”]/g, '').split(/\s+/).filter(Boolean).length;
+  }
   function modelAnswerHTML(c) {
     if (!c.essay || !c.essay.length) return '';
     var cz = (COURSE.caseZh || {})[c.id] || {};
+    var essayZh = (COURSE.caseEssaysZh || {})[c.id] || cz.essay;
     var ezhOpen = isZhShown('essay:' + c.id);
+    var steps = COURSE.caseEssaySteps || ['Problem', 'Cause', 'Solution'];
+    var points = [25, 30, 35];
     var html = '<div class="model-answer">' +
-      '<div class="ma-bar"><span class="ma-label">英文参考答案 · ENGLISH MODEL ANSWER</span>' +
+      '<div class="ma-bar"><span class="ma-label">三步英文参考答案 · 约 120 词</span>' +
       '<button class="btn ghost sm" data-act="copy-essay" data-id="' + esc(c.id) + '">复制范文</button></div>' +
+      '<div class="ma-rubric"><span class="mr-p">Problem <b>25</b></span><span class="mr-c">Cause <b>30</b></span><span class="mr-s">Solution <b>35</b></span><span class="mr-l">Language &amp; Organisation <b>10</b></span><span class="mr-w">' + essayWordCount(c) + ' words</span></div>' +
       '<div class="ma-paper"><div class="ma-title-row">' + (window.Mascot ? Mascot.peng('book', 30, '#e8a13c') : '') + '<h4 class="ma-title">' + esc(c.essayTitle) + '</h4></div>' +
-      c.essay.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
+      c.essay.map(function (p, i) {
+        return '<section class="ma-step ma-step-' + i + '"><div class="ma-step-head"><b>' + (i + 1) + '. ' + esc(steps[i] || '') + '</b>' + (i < 3 ? '<span>' + points[i] + ' 分权重</span>' : '') + '</div><p>' + esc(p) + '</p></section>';
+      }).join('') + '</div>' +
       '<div class="ma-zh-wrap">' + keyZhBtn('essay:' + c.id, '▸ 显示范文中文译文', '▾ 收起范文中文译文');
-    if (ezhOpen && cz.essay) {
-      html += '<div class="ma-zh-paper">' + cz.essay.map(function (p, i) { return '<p><b class="mz-no">' + ['一', '二', '三', '四'][i] + '.</b> ' + esc(p) + '</p>'; }).join('') + '</div>';
+    if (ezhOpen && essayZh) {
+      html += '<div class="ma-zh-paper">' + essayZh.map(function (p, i) {
+        return '<section class="mz-step"><b class="mz-no">' + esc(['一、Problem 问题概括', '二、Cause 文化根源', '三、Solution 解决方案'][i] || ('第' + (i + 1) + '段')) + '</b><p>' + esc(p) + '</p></section>';
+      }).join('') + '</div>';
     }
     html += '</div></div>';
     return html;
@@ -608,7 +619,9 @@
   function copyEssay(id) {
     var c = Q[id];
     if (!c || !c.essay) return;
-    var text = c.essayTitle + '\n' + c.essay.join('\n\n');
+    var text = c.essayTitle + '\n' + c.essay.map(function (p, i) {
+      return ((COURSE.caseEssaySteps || [])[i] || ('Part ' + (i + 1))) + '\n' + p;
+    }).join('\n\n');
     function ok() { toast('英文范文已复制（含标题）'); }
     function fallback() {
       var ta = document.createElement('textarea');
@@ -782,7 +795,7 @@
     var list = filteredWords();
     if (!list.length) {
       var msg = (store.words || []).length ? '没有符合筛选条件的生词' : '生词本还是空的';
-      var sub = (store.words || []).length ? '换个关键词或切换上方筛选标签看看。' : '做题时遇到不认识的英文单词，按住它约 0.6 秒就会加到这里。';
+      var sub = (store.words || []).length ? '换个关键词或切换上方筛选标签看看。' : '在英文上按住约 0.4 秒，再滑动到目标单词，松手即可加入并查看中文释义。';
       return '<div class="empty">' + (window.Mascot ? '<span class="empty-peng">' + Mascot.peng('book', 78, '#e8a13c') + '</span>' : '') + '<b>' + msg + '</b>' + sub + '</div>';
     }
     return '<div class="word-grid">' + list.map(function (w) {
@@ -806,9 +819,9 @@
   function viewWords() {
     var all = store.words || [];
     var todo = all.filter(function (w) { return !w.known; }).length;
-    var html = pageHead('VOCABULARY BOOK', '生词本', '做题时用手指或鼠标按住不认识的英文单词约 0.6 秒，就会自动加入这里。');
+    var html = pageHead('VOCABULARY BOOK', '生词本', '在英文上按住约 0.4 秒，再滑动到目标单词，松手加入，同时弹出中文释义。');
     html += '<div class="panel word-tip-panel">' +
-      '<div class="wt-title">怎么添加生词？</div><p>长按题目、阅读原文或案例里的英文单词约 <b>0.6 秒</b>，松开前就会弹出提示加入生词本（长按不会误触选项）。也可以手动输入添加；生词本会一起保存并随 JSON 记录导出/导入。</p>' +
+      '<div class="wt-title">怎么添加生词？</div><p>① 在题目、阅读原文或案例英文上<b>按住约 0.4 秒</b>；② 手指或鼠标<b>继续滑动到目标单词</b>；③ 看到“松手加入”后松开。只有完成“长按 + 滑动 + 松手”才会加入，静止长按或正常滑动页面都不会加词。加入后会立即显示中文释义；未收录的词会自动在线补查。</p>' +
       '<div class="word-manual-row"><input id="wordManual" class="winput" placeholder="手动输入英文单词，如 reciprocity"><button class="btn sm" data-act="word-manual-add">手动添加</button>' +
       '<button class="btn ghost sm" data-act="words-export">导出生词本 CSV</button><button class="btn ghost sm" data-act="words-clear">清空生词本</button></div></div>';
     html += '<div class="toolbar word-toolbar"><div class="seg word-tabs">' +
@@ -849,22 +862,28 @@
     toast('已导出生词本 CSV');
   }
 
-  /* ---------------- 长按识别单词 ---------------- */
+  /* ---------------- 长按 + 滑动选词，松手加入生词本 ---------------- */
   var LP_ZONE = '.stem, .eq-stem, .opt .t, .eq-opt span, .passage p, .passage-ref .inner p, .story p, .case-story p, .ma-paper p, .tool-orig p';
   var lpTimer = null, lpInfo = null, lpSuppressUntil = 0, lpCtxUntil = 0;
-  function lpCancel() { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } lpInfo = null; }
+  var wordPopTimer = null;
+  function removeWordPreview() {
+    var p = document.getElementById('wordDragPreview');
+    if (p) p.remove();
+    document.body.classList.remove('word-hold-active');
+  }
+  function lpCancel() {
+    if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
+    lpInfo = null;
+    removeWordPreview();
+  }
   function extractWordAt(x, y, target) {
-    var sel = window.getSelection ? window.getSelection() : null;
-    if (sel && !sel.isCollapsed) {
-      var st = String(sel.toString() || '').trim();
-      if (st.length > 1 && st.length < 80 && /^[A-Za-z\s'’\-]+$/.test(st) && st.split(/\s+/).length <= 4) {
-        return cleanPressedWord(st);
-      }
-    }
     var node = null, off = 0;
     if (document.caretRangeFromPoint) {
       var rg = document.caretRangeFromPoint(x, y);
       if (rg && rg.startContainer && rg.startContainer.nodeType === 3) { node = rg.startContainer; off = rg.startOffset; }
+    } else if (document.caretPositionFromPoint) {
+      var cp = document.caretPositionFromPoint(x, y);
+      if (cp && cp.offsetNode && cp.offsetNode.nodeType === 3) { node = cp.offsetNode; off = cp.offset; }
     }
     if (node) {
       var txt = node.textContent || '', a = off, b = off;
@@ -884,28 +903,91 @@
     w = String(w || '').replace(/[’]/g, "'").replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, '');
     return /^[A-Za-z][A-Za-z'-]*[A-Za-z]$|^[A-Za-z]{2,}$/.test(w) ? w : '';
   }
+  function wordZoneAt(x, y, fallback) {
+    var el = document.elementFromPoint ? document.elementFromPoint(x, y) : null;
+    var zone = el && el.closest ? el.closest(LP_ZONE) : null;
+    if (zone && !(zone.closest && zone.closest('.stem-zh, .p-zh, .ma-zh-paper'))) return zone;
+    return fallback || null;
+  }
   function contextAround(x, y, target) {
     var container = target && target.closest ? target.closest('.p-pair > p, .stem, .eq-stem, .opt, .eq-opt, .story p, .case-story p, .ma-paper p, .tool-orig p') : target;
     var full = container ? (container.innerText || '').trim() : '';
     if (full.length > 240) full = full.slice(0, 240) + '…';
     return full;
   }
-  function showFloatWord(x, y, word) {
-    var el = document.createElement('div');
-    el.className = 'word-float';
-    el.textContent = '+ 生词本 · ' + word;
-    el.style.left = Math.max(12, Math.min(window.innerWidth - 170, x - 60)) + 'px';
-    el.style.top = Math.max(60, y - 34) + 'px';
-    document.body.appendChild(el);
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1500);
+  function positionWordFloat(el, x, y, height) {
+    var w = Math.min(330, window.innerWidth - 24);
+    el.style.left = Math.max(12, Math.min(window.innerWidth - w - 12, x - w / 2)) + 'px';
+    var top = y - (height || 112);
+    if (top < 66) top = y + 30;
+    el.style.top = Math.min(window.innerHeight - 110, Math.max(66, top)) + 'px';
   }
-  function fireLongPress(info) {
-    if (!info) return;
-    var t = info.target;
-    if (!t || !document.contains(t)) return;
-    var word = extractWordAt(info.x, info.y, t);
-    if (!word) return;
-    var qid = '', unit = '';
+  function showWordDragPreview(x, y, word, moved) {
+    var el = document.getElementById('wordDragPreview');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'wordDragPreview';
+      el.className = 'word-drag-preview';
+      document.body.appendChild(el);
+    }
+    var meaning = word ? lookupWord(word).zh : '';
+    el.innerHTML = '<b>' + esc(word || '已按住英文内容') + '</b>' +
+      '<span>' + esc(meaning || (word ? '松手后自动查询中文释义' : '滑动到目标英文单词')) + '</span>' +
+      '<small>' + (moved ? '松手加入生词本' : '继续滑动，松手才会加入') + '</small>';
+    el.classList.toggle('ready', !!(moved && word));
+    positionWordFloat(el, x, y, 118);
+  }
+  function updateWordPopMeaning(pop, entry) {
+    if (!pop || !pop.isConnected || pop.getAttribute('data-word-id') !== entry.id) return;
+    var zh = pop.querySelector('.wm-zh');
+    if (zh) zh.textContent = entry.zh || '暂未查到中文释义，请点“查词典”或到生词本修改。';
+  }
+  function ensureWordMeaning(entry, pop) {
+    if (!entry || entry.zh) { if (pop) updateWordPopMeaning(pop, entry); return; }
+    if (entry.lookupPending) return;
+    entry.lookupPending = true;
+    var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(entry.word) + '&langpair=en%7Czh-CN';
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 7000) : null;
+    fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function (r) {
+      if (!r.ok) throw new Error('dictionary http ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      var text = data && data.responseData && String(data.responseData.translatedText || '').trim();
+      if (!text || !/[一-鿿]/.test(text) || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(text)) throw new Error('no Chinese meaning');
+      entry.zh = text.slice(0, 140);
+      entry.zhSource = 'online';
+      entry.lookupPending = false;
+      saveStore();
+      updateWordPopMeaning(pop, entry);
+      if (parseRoute()[0] === 'words') refreshWordListBox();
+    }).catch(function () {
+      entry.lookupPending = false;
+      updateWordPopMeaning(pop, entry);
+    }).finally(function () { if (timer) clearTimeout(timer); });
+  }
+  function showWordMeaningPop(entry, isNew) {
+    var old = document.getElementById('wordMeaningPop');
+    if (old) old.remove();
+    if (wordPopTimer) clearTimeout(wordPopTimer);
+    var pop = document.createElement('div');
+    pop.id = 'wordMeaningPop';
+    pop.className = 'word-meaning-pop';
+    pop.setAttribute('data-word-id', entry.id);
+    pop.innerHTML = '<button class="wm-close" type="button" aria-label="关闭">×</button>' +
+      '<div class="wm-tag">' + (isNew ? '已加入生词本' : '生词本已有 · 复习次数 +1') + '</div>' +
+      '<div class="wm-word-row"><b>' + esc(entry.word) + '</b><button class="wm-say" type="button">发音</button></div>' +
+      '<div class="wm-zh">' + esc(entry.zh || '正在查询中文释义…') + '</div>' +
+      '<div class="wm-actions"><a href="#/words" class="wm-open">打开生词本</a><a href="https://www.youdao.com/result?word=' + encodeURIComponent(entry.word) + '&lang=en" target="_blank" rel="noopener">查词典</a></div>';
+    document.body.appendChild(pop);
+    pop.querySelector('.wm-close').addEventListener('click', function () { pop.remove(); });
+    pop.querySelector('.wm-say').addEventListener('click', function () { speakWord(entry.word); });
+    wordPopTimer = setTimeout(function () { if (pop.isConnected) pop.remove(); }, 9000);
+    if (!entry.zh) ensureWordMeaning(entry, pop);
+  }
+  function commitPressedWord(word, info) {
+    if (!word || !info || !info.target) return;
+    var qid = '', unit = '', t = info.target;
     var holder = t.closest ? t.closest('[data-qid], [data-id]') : null;
     if (holder) {
       var cand = holder.getAttribute('data-qid') || holder.getAttribute('data-id');
@@ -917,38 +999,76 @@
     if (!unit) { var rt = parseRoute(); if (rt[0] === 'unit' && UNITS[rt[1]]) unit = rt[1]; }
     var res = addWord(word, { ctx: contextAround(info.x, info.y, t), qid: qid, unit: unit });
     if (!res) return;
-    lpSuppressUntil = Date.now() + 650;
-    lpCtxUntil = Date.now() + 1200;
     try { if (window.getSelection) window.getSelection().removeAllRanges(); } catch (e) {}
-    showFloatWord(info.x, info.y, word);
-    var zhTxt = res.entry.zh ? (' — ' + res.entry.zh) : '（未自动匹配释义，可在生词本补充）';
-    toast((res.isNew ? '已加入生词本：' : '已在生词本（复习+1）：') + word + zhTxt);
+    var zhTxt = res.entry.zh ? ('：' + res.entry.zh) : '，正在查询中文释义…';
+    toast((res.isNew ? '已加入生词本 · ' : '复习 +1 · ') + res.entry.word + zhTxt);
+    showWordMeaningPop(res.entry, res.isNew);
     if (parseRoute()[0] === 'words') refreshWordListBox();
   }
   document.addEventListener('pointerdown', function (e) {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (e.target.closest && e.target.closest('input, textarea, select, a, summary, .zh-toggle, .zh-all-btn, .passage-tools')) return;
+    if (lpInfo || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, a, summary, .zh-toggle, .zh-all-btn, .passage-tools, .word-meaning-pop')) return;
     var zone = e.target.closest ? e.target.closest(LP_ZONE) : null;
     if (!zone || (zone.closest && zone.closest('.stem-zh, .p-zh, .ma-zh-paper'))) return;
     lpCancel();
-    lpInfo = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, target: zone };
+    lpInfo = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, target: zone, armed: false, moved: false, lastWord: '', lastTarget: zone };
     var captured = lpInfo;
-    lpTimer = setTimeout(function () { lpTimer = null; fireLongPress(captured); }, 600);
+    lpTimer = setTimeout(function () {
+      lpTimer = null;
+      if (lpInfo !== captured) return;
+      captured.armed = true;
+      captured.lastWord = extractWordAt(captured.x, captured.y, captured.target);
+      lpCtxUntil = Date.now() + 1600;
+      document.body.classList.add('word-hold-active');
+      showWordDragPreview(captured.x, captured.y, captured.lastWord, false);
+    }, 420);
   });
   document.addEventListener('pointermove', function (e) {
-    if (!lpInfo || !lpTimer) return;
-    if (Math.hypot(e.clientX - lpInfo.sx, e.clientY - lpInfo.sy) > 10) lpCancel();
-  });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
-    document.addEventListener(ev, function () { lpCancel(); });
-  });
+    var info = lpInfo;
+    if (!info || e.pointerId !== info.pointerId) return;
+    info.x = e.clientX; info.y = e.clientY;
+    var dist = Math.hypot(e.clientX - info.sx, e.clientY - info.sy);
+    if (!info.armed) {
+      if (dist > 11) lpCancel();
+      return;
+    }
+    if (e.cancelable) e.preventDefault();
+    if (dist > 11) info.moved = true;
+    if (!info.moved) { showWordDragPreview(e.clientX, e.clientY, info.lastWord, false); return; }
+    var zone = wordZoneAt(e.clientX, e.clientY, info.lastTarget);
+    var word = extractWordAt(e.clientX, e.clientY, zone);
+    if (word) { info.lastWord = word; info.lastTarget = zone || info.lastTarget; }
+    showWordDragPreview(e.clientX, e.clientY, info.lastWord, true);
+  }, { passive: false });
+  document.addEventListener('touchmove', function (e) {
+    if (lpInfo && lpInfo.armed && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('pointerup', function (e) {
+    var info = lpInfo;
+    if (!info || e.pointerId !== info.pointerId) return;
+    if (info.armed) {
+      if (e.cancelable) e.preventDefault();
+      lpSuppressUntil = Date.now() + 800;
+      lpCtxUntil = Date.now() + 1200;
+      if (info.moved) {
+        var zone = wordZoneAt(e.clientX, e.clientY, info.lastTarget);
+        var word = extractWordAt(e.clientX, e.clientY, zone) || info.lastWord;
+        if (word) commitPressedWord(word, { x: e.clientX, y: e.clientY, target: info.lastTarget || info.target });
+        else toast('没有识别到英文单词，请再长按并滑动到单词上');
+      } else {
+        toast('继续滑动到目标单词，松手后才会加入');
+      }
+    }
+    lpCancel();
+  }, { passive: false });
+  document.addEventListener('pointercancel', function () { lpCancel(); });
   document.addEventListener('click', function (e) {
     if (Date.now() < lpSuppressUntil) {
       e.stopPropagation(); e.preventDefault(); lpSuppressUntil = 0;
     }
   }, true);
   document.addEventListener('contextmenu', function (e) {
-    if (Date.now() < lpCtxUntil) e.preventDefault();
+    if ((lpInfo && lpInfo.armed) || Date.now() < lpCtxUntil) e.preventDefault();
   });
 
 
@@ -1321,7 +1441,7 @@
         '<div class="meta"><div><b>' + b.minutes + '</b><span>分钟</span></div><div><b>100</b><span>满分</span></div><div><b>' + b.sections.reduce(function (a, s) { return a + s.count; }, 0) + '</b><span>道题</span></div><div><b>5</b><span>个题型</span></div></div>' +
         '<div class="panel" style="text-align:left"><table class="exam-table"><tbody>' + rows + '</tbody></table></div>' + best +
         '<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px"><button class="btn lg" data-act="exam-start">开始考试 →</button><a class="btn ghost lg" href="#/bank">先刷会儿题</a></div>' +
-        '<p class="muted" style="font-size:13px;margin-top:18px">提示：案例分析题先自己按四段式写英文（main conflict / viewpoints / tool / solutions），交卷后对照英文范文自评，按「会了 10 分 / 有点模糊 6 分 / 不会 2 分」计入总分。</p></div>');
+        '<p class="muted" style="font-size:13px;margin-top:18px">提示：案例分析按 Problem → Cause → Solution 写约 120 词。评分重点为 Problem 25、Cause 30、Solution 35、语言与组织 10；Solution 要有具体英文沟通示例并兼顾双方。交卷后对照范文，按「会了 10 分 / 有点模糊 6 分 / 不会 2 分」折算本题分。</p></div>');
     }
     if (ex.phase === 'active') {
       var total = examTotalCount(ex), done = examAnsweredCount(ex);
@@ -1385,7 +1505,7 @@
             return '<button class="abtn ' + k + (st === k ? ' on' : '') + '" data-act="exam-rate" data-q="' + q.id + '" data-v="' + k + '"><span class="t">' + d.label + ' · ' + pts + ' 分</span><span class="s">' + d.hint + '</span></button>';
           }).join('') + '</div></div>';
       } else {
-        html += '<div class="eq-explain"><span class="k">作答提示</span><p>先在纸上按四段式写英文范文：① The main conflict… ② From … perspective… ③ Tool X (…) can explain… ④ To solve this problem… 交卷后可对照英文范文自评。</p></div>';
+        html += '<div class="eq-explain"><span class="k">作答提示</span><p>约 120 词三步作答：① Problem：概括核心冲突和双方误读，不只复述故事；② Cause：解释文化规范、价值观和期待差异的根源，并点出适用 Tool；③ Solution：给出可执行建议、英文沟通原句并兼顾双方。语言与组织占 10 分。</p></div>';
       }
     } else {
       if (q.type === 'reading') {
@@ -1688,7 +1808,8 @@
         if (!r0) { toast('请输入有效的英文单词（字母组成）'); return; }
         ui.wordEditId = '';
         render(true);
-        toast((r0.isNew ? '已添加：' : '生词本已有该词（复习+1）：') + r0.entry.word);
+        toast((r0.isNew ? '已添加：' : '生词本已有该词（复习+1）：') + r0.entry.word + (r0.entry.zh ? ' — ' + r0.entry.zh : '，正在查询中文释义…'));
+        if (!r0.entry.zh) ensureWordMeaning(r0.entry);
         setTimeout(function () { var m2 = document.getElementById('wordManual'); if (m2) m2.focus(); }, 30);
         return;
       }
