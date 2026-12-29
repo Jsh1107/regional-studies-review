@@ -67,7 +67,7 @@ COURSE.units = [
 COURSE.examInfo = [
   { k: '选择题', v: '学习通题库：Regional Overview、Country Profiles（单选）', tag: '89 题' },
   { k: '判断题', v: '学习通题库：Regional Overview、Country Profiles', tag: '59 题' },
-  { k: '词汇题', v: 'Cultural Reading、Intercultural Lens and Toolkit', tag: '70 题' },
+  { k: '词汇题', v: 'Cultural Reading、Words and Expressions、Intercultural Lens and Toolkit', tag: '158 题' },
   { k: '阅读理解', v: '文章来自 Cultural Reading', tag: '6 篇 · 30 题' },
   { k: '案例分析', v: '基于课本相关章节的跨文化沟通案例与分析方法', tag: '18 个案例' }
 ];

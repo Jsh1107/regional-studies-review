@@ -489,9 +489,9 @@
       html += '<div class="reading-head"><div class="k">CULTURAL READING · UNIT ' + pad2(Number(uid)) + '</div><h2>' + esc(r.title) + '</h2><div class="zh">' + esc(r.zh) + '</div>' + (r.author ? '<div class="by">' + esc(r.author) + '</div>' : '') + '</div>';
       if (r.intro) html += '<div class="reading-intro">' + esc(r.intro) + '</div>';
       html += '<div class="passage">' + passageInnerHTML(uid) + '</div>';
-      html += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 6px"><a class="btn" href="#/bank/u/' + uid + '/reading">做本篇阅读题（5 题）→</a><a class="btn ghost" href="#/bank/u/' + uid + '/vocab">练本篇词汇（' + COURSE.qVocab.filter(function (q) { return q.unit === uid; }).length + ' 题）</a></div>';
+      html += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 6px"><a class="btn" href="#/bank/u/' + uid + '/reading">做本篇阅读题（5 题）→</a><a class="btn ghost" href="#/bank/u/' + uid + '/vocab">练本单元词汇（' + COURSE.qVocab.filter(function (q) { return q.unit === uid; }).length + ' 题）</a></div>';
       var vs = COURSE.qVocab.filter(function (q) { return q.unit === uid; });
-      html += '<div class="section-head"><div><h2>Words &amp; Expressions</h2><p>本单元阅读与 Tool 的核心词，全部来自课文与工具箱页面。</p></div></div>';
+      html += '<div class="section-head"><div><h2>Words &amp; Expressions</h2><p>本单元词汇总表：课本 Words and Expressions 词表 + Cultural Reading / Intercultural Lens / Toolkit 核心词，每一行都对应题库里的词汇选择题。</p></div></div>';
       html += '<div class="panel" style="padding:14px 18px"><div class="tbl-wrap"><table class="vocab-table"><thead><tr><th>Word</th><th>词性</th><th>释义</th><th>出处</th></tr></thead><tbody>' +
         vs.map(function (v) { return '<tr><td class="w">' + esc(v.word) + '<small>' + esc(v.ph || '') + '</small></td><td>' + esc(v.pos || '') + '</td><td>' + esc(v.options.filter(function (o) { return v.answer.indexOf(o.k) >= 0; })[0].zh) + '</td><td>' + esc(v.topic) + '</td></tr>'; }).join('') +
         '</tbody></table></div></div>';

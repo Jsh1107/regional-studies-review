@@ -698,6 +698,14 @@ table.topics td a { color: var(--accent); font-size: 13px; white-space: nowrap; 
 .wm-actions a { color: var(--accent); text-decoration: none; }
 .wm-actions a:hover { text-decoration: underline; }
 @media (max-width: 640px) {
+  .vocab-table { font-size: 13.5px; }
+  .vocab-table th, .vocab-table td { padding: 9px 7px; }
+  .vocab-table th:nth-child(4), .vocab-table td:nth-child(4) { display: none; }
+  .vocab-table th:nth-child(1), .vocab-table td:nth-child(1) { width: 35%; }
+  .vocab-table th:nth-child(2), .vocab-table td:nth-child(2) { width: 42px; white-space: nowrap; }
+  .vocab-table td.w { white-space: normal; overflow-wrap: anywhere; }
+}
+@media (max-width: 640px) {
   .ma-rubric { padding: 9px 12px; }
   .ma-rubric .mr-w { margin-left: 0; }
   .ma-step { padding: 11px 12px; }
